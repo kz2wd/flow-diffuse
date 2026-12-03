@@ -283,7 +283,7 @@ def make_dataloaders(x: torch.Tensor, y: torch.Tensor,
                      x_mean: torch.Tensor, y_mean: torch.Tensor,
                      x_std: torch.Tensor, y_std: torch.Tensor,
                      batch_size: int, num_workers: int, device: str, *,
-                     shuffle: bool = False):
+                     shuffle: bool = False, wall_distance: torch.Tensor | None = None):
     """Build a normalized-batches generator + dataloader.
 
     Normalization is applied on-device (in place) to avoid extra CPU copies,
@@ -298,19 +298,32 @@ def make_dataloaders(x: torch.Tensor, y: torch.Tensor,
         persistent_workers=num_workers > 0,
         pin_memory=True,
     )
-    y_mean_gpu = y_mean.to(device)
-    y_std_gpu = y_std.to(device)
-    x_mean_gpu = x_mean.to(device)
-    x_std_gpu = x_std.to(device)
+    def as_profile(stat, field):
+        channels, depth = field.shape[1], field.shape[3]
+        if stat.shape == (channels,):  # legacy per-channel stats
+            stat = stat[:, None]
+        if stat.shape not in ((channels, 1), (channels, depth)):
+            raise ValueError(f"Normalization stats {tuple(stat.shape)} do not match C={channels}, Y={depth}")
+        return stat[None, :, None, :, None].to(device)
+
+    y_mean_gpu, y_std_gpu = as_profile(y_mean, y), as_profile(y_std, y)
+    x_mean_gpu, x_std_gpu = as_profile(x_mean, x), as_profile(x_std, x)
+    distance = None
+    if wall_distance is not None:
+        if x.shape[3] != 1 or wall_distance.shape != (y.shape[3],):
+            raise ValueError("Wall distance requires plane inputs and one coordinate per target y index")
+        distance = wall_distance.to(device=device, dtype=x.dtype).view(1, 1, 1, -1, 1)
 
     def normalized_batches(dl_):
         for xb, yb in dl_:
             xb = xb.to(device, non_blocking=True)
             yb = yb.to(device, non_blocking=True)
-            yb.sub_(y_mean_gpu[None, :, None, None, None]) \
-               .div_(y_std_gpu[None, :, None, None, None])
-            xb.sub_(x_mean_gpu[None, :, None, None, None]) \
-               .div_(x_std_gpu[None, :, None, None, None])
+            yb.sub_(y_mean_gpu).div_(y_std_gpu)
+            xb.sub_(x_mean_gpu).div_(x_std_gpu)
+            if distance is not None:
+                n, _, nx, _, nz = xb.shape
+                xb = torch.cat((xb.expand(-1, -1, -1, distance.shape[3], -1),
+                                distance.expand(n, 1, nx, -1, nz)), dim=1)
             yield xb, yb
 
     return dl, normalized_batches
@@ -435,6 +448,8 @@ class TrainingData:
     half_y: bool = False
     xz_stride: int = 1
     selection: dict | None = None
+    representation: dict | None = None
+    wall_distance: torch.Tensor | None = None
 
 
 def load_training_data(*, max_samples: int | None = None, log: bool = False,
@@ -505,6 +520,8 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
               half_y: bool | None = None, xz_stride: int | None = None,
               trackio_project: str | None = None,
               trial_label: str | None = None,
+              seed: int | None = None,
+              num_workers: int | None = None,
               spectral_image_samples: int = SPECTRAL_IMAGE_SAMPLES,
               spectral_image_every: int = SPECTRAL_IMAGE_EVERY) -> dict:
     """Train one config; return dict with 'val_mse' (objective) + metadata.
@@ -533,6 +550,9 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
     epochs = epochs or EPOCHS
     lr = lr or 1e-3
     trial_label = trial_label or "trial"
+    num_workers = NUM_WORKERS if num_workers is None else num_workers
+    if seed is not None:
+        torch.manual_seed(seed)
 
     target = data.train[1]
     arch = {
@@ -540,12 +560,20 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
         "n_blocks": int(params.get("n_blocks", 3)),
         "dy": int(params.get("dy", target.shape[3])),
         "out_ch": target.shape[1],
+        "in_ch": data.train[0].shape[1] + int(data.wall_distance is not None),
     }
     if arch["dy"] != target.shape[3]:
         raise ValueError(f"dy={arch['dy']} does not match target depth {target.shape[3]}")
     run_config = {"arch": arch, "task": data.task, "wall": data.wall,
                   "half_y": data.half_y, "xz_stride": data.xz_stride,
                   "epochs": epochs, "lr": lr, "data_selection": data.selection}
+    if data.representation is not None:
+        run_config.update(representation=data.representation, seed=seed, batch_size=BATCH_SIZE,
+                          normalization={name: getattr(data, name).tolist()
+                                         for name in ("x_mean", "x_std", "y_mean", "y_std")})
+
+    if data.wall_distance is not None:
+        run_config["wall_distance_profile"] = data.wall_distance.tolist()
 
     if log:
         print(f"[trial] {run_config}", flush=True)
@@ -570,10 +598,12 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
 
     train_dl, train_batches = make_dataloaders(
         *data.train, data.x_mean, data.y_mean, data.x_std, data.y_std,
-        batch_size=BATCH_SIZE, num_workers=NUM_WORKERS, device=device, shuffle=True)
+        batch_size=BATCH_SIZE, num_workers=num_workers, device=device, shuffle=True,
+        wall_distance=data.wall_distance)
     val_dl, val_batches = make_dataloaders(
         *data.val, data.x_mean, data.y_mean, data.x_std, data.y_std,
-        batch_size=BATCH_SIZE, num_workers=NUM_WORKERS, device=device)
+        batch_size=BATCH_SIZE, num_workers=num_workers, device=device,
+        wall_distance=data.wall_distance)
 
     model = make_model(arch, device)
     n_params = sum(p.numel() for p in model.parameters())

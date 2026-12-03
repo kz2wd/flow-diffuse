@@ -41,3 +41,7 @@ Suggested first pass: B03 as anchor, B01 and B02 to understand Q, then B07–B09
 | — | — | Not run | — | — | Establish B03 and the MSE-vs-wall-distance plot. |
 
 For each run, add the commit, normalization scope, best checkpoint epoch, parameter count, training and inference wall time, and links to the checkpoint and plots. Record smoke tests as such; they verify plumbing, not model skill. Keep failed runs with the reason rather than overwriting them.
+
+## Both-wall half-channel suite
+
+See [half_channel_experiments/README.md](half_channel_experiments/README.md) for paired-wall B01–B04 and the volume-pressure diagnostic. Run the pressure-only baseline first, then its matched wall-distance input ablation, both with training-only per-y normalization. Those launchers use a separate both-wall data path; the original single-wall CLI remains available.
