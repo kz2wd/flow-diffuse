@@ -1,0 +1,8 @@
+VERIFIED b01 1.0093852281570435
+VERIFIED pressure 0.9968847751617431
+VERIFIED wp_vort 0.9969696640968323
+VERIFIED vort_vel 0.9968927025794982
+Traceback (most recent call last):
+  File "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/supervise.py", line 40, in <module>
+    write(p/'exit_code',code); assert code==0,(name,code)
+AssertionError: ('guastoni_near', 1)

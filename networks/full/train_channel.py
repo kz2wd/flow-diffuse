@@ -71,6 +71,7 @@ NUM_WORKERS = 16
 SCHEDULER_PATIENCE = 3      # epochs without val improvement before dropping LR
 SCHEDULER_FACTOR = 0.5      # LR multiplier on plateau
 SCHEDULER_MIN_LR = 1e-6
+EARLY_STOP_LR_GRACE = 2  # completed epochs at the reduced LR before stopping
 SPECTRAL_IMAGE_SAMPLES = 2
 SPECTRAL_IMAGE_EVERY = 5
 
@@ -519,9 +520,11 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
               task: str | None = None, wall: str | None = None,
               half_y: bool | None = None, xz_stride: int | None = None,
               trackio_project: str | None = None,
+              trackio_name: str | None = None,
               trial_label: str | None = None,
               seed: int | None = None,
               num_workers: int | None = None,
+              early_stop_patience: int | None = None,
               spectral_image_samples: int = SPECTRAL_IMAGE_SAMPLES,
               spectral_image_every: int = SPECTRAL_IMAGE_EVERY) -> dict:
     """Train one config; return dict with 'val_mse' (objective) + metadata.
@@ -551,6 +554,8 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
     lr = lr or 1e-3
     trial_label = trial_label or "trial"
     num_workers = NUM_WORKERS if num_workers is None else num_workers
+    if early_stop_patience is not None and early_stop_patience <= SCHEDULER_PATIENCE:
+        raise ValueError("Early-stop patience must exceed LR scheduler patience")
     if seed is not None:
         torch.manual_seed(seed)
 
@@ -562,6 +567,8 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
         "out_ch": target.shape[1],
         "in_ch": data.train[0].shape[1] + int(data.wall_distance is not None),
     }
+    if "padding_xz" in params:
+        arch["padding_xz"] = params["padding_xz"]
     if arch["dy"] != target.shape[3]:
         raise ValueError(f"dy={arch['dy']} does not match target depth {target.shape[3]}")
     run_config = {"arch": arch, "task": data.task, "wall": data.wall,
@@ -572,6 +579,10 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
                           normalization={name: getattr(data, name).tolist()
                                          for name in ("x_mean", "x_std", "y_mean", "y_std")})
 
+    if early_stop_patience is not None:
+        run_config.update(early_stop_patience=early_stop_patience,
+                          early_stop_lr_grace=EARLY_STOP_LR_GRACE,
+                          scheduler_patience=SCHEDULER_PATIENCE)
     if data.wall_distance is not None:
         run_config["wall_distance_profile"] = data.wall_distance.tolist()
 
@@ -584,6 +595,7 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
             import trackio
             trackio_run = trackio.init(
                 project=trackio_project,
+                name=trackio_name,
                 embed=False,
                 config={**run_config,
                         "scheduler": "ReduceLROnPlateau",
@@ -625,6 +637,9 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
     best_epoch = -1
     interrupted_checkpoint_uri = None
     epoch = -1
+    epochs_completed = 0
+    stop_reason = "epoch_cap"
+    last_lr_drop = None
     channel_names = ("Q",) if data.task == "wall_pressure_to_q" else ("u", "v", "w")
     try:
         for epoch in range(epochs):
@@ -635,8 +650,11 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
                               or epoch == epochs - 1)
                 spectral = SpectralValidation(image_samples=spectral_image_samples if log_images else 0)
             val_mse = _val_mse(model, val_batches, val_dl, loss_fn, spectral)
+            lr_before = opti.param_groups[0]["lr"]
             scheduler.step(val_mse)
             lr_now = opti.param_groups[0]["lr"]
+            if lr_now < lr_before:
+                last_lr_drop = epoch
 
             if log:
                 print(f"  epoch {epoch:3d}  train={train_err:.4f}  val={val_mse:.4f}"
@@ -655,7 +673,17 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
                 best_val, best_epoch = val_mse, epoch
                 if previous_best >= 0:
                     delete_s3(prefix, f"best_{previous_best:03d}")
+            epochs_completed = epoch + 1
+            if (early_stop_patience is not None and best_epoch >= 0
+                    and epoch - best_epoch >= early_stop_patience
+                    and (last_lr_drop is None or epoch - last_lr_drop >= EARLY_STOP_LR_GRACE)):
+                stop_reason = "early_stopping"
+                if log:
+                    print(f"  Early stopping after {epochs_completed} epochs; best epoch index {best_epoch}",
+                          flush=True)
+                break
     except KeyboardInterrupt:
+        stop_reason = "interrupted"
         print("  Training interrupted; saving current model weights...", flush=True)
         save_model_to_s3(model, prefix, "interrupted",
                          extra_cfg={**run_config, "interrupted_epoch": epoch})
@@ -673,6 +701,8 @@ def run_trial(params: dict, *, data: TrainingData | None = None,
         "val_mse": best_val,
         "best_epoch": best_epoch,
         "n_params": n_params,
+        "epochs_completed": epochs_completed,
+        "stop_reason": stop_reason,
         **run_config,
         "s3_prefix": prefix,
         "s3_best_tag": "best" if best_epoch >= 0 else None,

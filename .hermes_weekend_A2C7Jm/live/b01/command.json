@@ -1,0 +1,9 @@
+[
+  "/data3/chancrin/code/flow-diffuse/.venv/bin/python3",
+  "-B",
+  "-u",
+  "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/weekend.py",
+  "b01",
+  "live",
+  "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/live/b01"
+]

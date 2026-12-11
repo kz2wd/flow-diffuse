@@ -1,0 +1,12 @@
+* Trackio project initialized: channel_half_ablation_per_y
+* Trackio metrics logged to: /data3/chancrin/code/flow-diffuse/.hermes_cuellar_scored_gpXuyP/smoke/tracker
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "channel_half_ablation_per_y"[0m
+* or by running in Python: trackio.show(project="channel_half_ablation_per_y")
+* Created new run: cuellar-3dgan-pressure-a1-s42-smoke
+TRACKIO_STARTED channel_half_ablation_per_y cuellar-3dgan-pressure-a1-s42-smoke
+EPOCH_START 1
+TRAIN_BATCH 1 1 1.048572063446045
+SCORE {"epoch": 1, "train/mse": 1.0430135011672974, "train/generator_loss": 1.043706464767456, "train/discriminator_loss": 0.6931395769119263, "val/mse": 1.031447559039234, "val/best_mse": 1.031447559039234, "val/mse_dns_units": 1.0190167942980828, "timing/train_epoch_s": 0.8897525169886649, "timing/val_epoch_s": 0.01625881204381585, "val/mse_u_dns_units": 1.0110090674084937, "val/mse_v_dns_units": 1.0241042435945553, "val/mse_w_dns_units": 1.021937071891199}
+* Run finished. Uploading logs to Trackio (please wait...)
+VERIFIED channel_half_ablation_per_y cuellar-3dgan-pressure-a1-s42-smoke 1 1 1.031447559039234

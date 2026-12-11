@@ -21,6 +21,9 @@ TASKS = {
     'wall_pressure_q_to_velocity': ((3, 4), (0, 1, 2), True),
     'full_pressure_to_velocity': ((3,), (0, 1, 2), False),
     'wall_pressure_to_velocity': ((3,), (0, 1, 2), True),
+    'wall_pressure_to_u': ((3,), (0,), True),
+    'wall_pressure_to_v': ((3,), (1,), True),
+    'wall_pressure_to_w': ((3,), (2,), True),
     DISTANCE_TASK: ((3,), (0, 1, 2), True),
 }
 FIELD_NAMES = ('u', 'v', 'w', 'p', 'critq')
@@ -155,26 +158,41 @@ def main():
     parser.add_argument('--max-samples', type=int, help='cap source snapshots per split before pairing')
     parser.add_argument('--allow-full-dataset', action='store_true', help='explicitly allow uncapped RAM loading')
     parser.add_argument('--epochs', type=int, default=EPOCHS)
+    parser.add_argument('--channels', type=int, default=ARCH['c'])
+    parser.add_argument('--early-stop-patience', type=int, help='consecutive epochs without a new best')
     parser.add_argument('--seed', type=int, default=SEED)
     parser.add_argument('--device', default='cuda')
     parser.add_argument('--project', default='channel_half_ablation_per_y')
+    parser.add_argument("--padding-xz", choices=("zeros", "circular"), default="zeros")
+    parser.add_argument("--run-name")
     args = parser.parse_args()
     if args.epochs < 1 or (args.max_samples is not None and args.max_samples < 1):
         parser.error('--epochs and --max-samples must be positive')
+    if args.channels < 1:
+        parser.error('--channels must be positive')
+    if args.early_stop_patience is not None and args.early_stop_patience <= trainer.SCHEDULER_PATIENCE:
+        parser.error('--early-stop-patience must exceed LR scheduler patience')
+    arch = dict(ARCH, c=args.channels)
+    if args.padding_xz != "zeros":
+        arch["padding_xz"] = args.padding_xz
     if args.run and args.max_samples is None and not args.allow_full_dataset:
         parser.error('--run requires --max-samples or --allow-full-dataset')
     if args.plan:
-        print(json.dumps({'task': args.task, 'arch': ARCH, 'epochs': args.epochs, 'lr': LR,
+        print(json.dumps({'task': args.task, 'arch': arch, 'epochs': args.epochs, 'lr': LR,
+                          'early_stop_patience': args.early_stop_patience,
+                          'early_stop_lr_grace': trainer.EARLY_STOP_LR_GRACE,
+                          'scheduler_patience': trainer.SCHEDULER_PATIENCE,
                           'seed': args.seed, 'batch_size': trainer.BATCH_SIZE, 'device': args.device,
-                          'max_samples': args.max_samples, 'project': args.project,
+                          'max_samples': args.max_samples, 'project': args.project, 'run_name': args.run_name,
                           **representation(args.task)}, indent=2))
         return
     if args.device.startswith('cuda') and not torch.cuda.is_available():
         parser.error('CUDA is unavailable; no DNS was loaded')
     data = prepare_data(args.task, max_samples=args.max_samples, log=True)
-    result = trainer.run_trial(ARCH, data=data, device=args.device, epochs=args.epochs, lr=LR,
+    result = trainer.run_trial(arch, data=data, device=args.device, epochs=args.epochs, lr=LR,
+                               early_stop_patience=args.early_stop_patience,
                                seed=args.seed, num_workers=0, log=True,
-                               trackio_project=args.project, trial_label=args.task)
+                               trackio_project=args.project, trackio_name=args.run_name, trial_label=args.task)
     print(json.dumps({k: v for k, v in result.items() if k != 'model'}, indent=2))
 
 

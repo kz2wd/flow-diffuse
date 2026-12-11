@@ -1,0 +1,20 @@
+START weekend-1212-guastoni_near-smoke
+* Trackio project initialized: channel_half_ablation_per_y
+* Trackio metrics logged to: /data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/smoke/trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "channel_half_ablation_per_y"[0m
+* or by running in Python: trackio.show(project="channel_half_ablation_per_y")
+* Created new run: weekend-1212-guastoni_near-smoke
+TRACKIO channel_half_ablation_per_y weekend-1212-guastoni_near-smoke
+PREP_SECONDS 0.0005847993306815624
+* Run finished. Uploading logs to Trackio (please wait...)
+Traceback (most recent call last):
+  File "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/weekend.py", line 106, in <module>
+    if __name__=='__main__': main()
+  File "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/weekend.py", line 73, in main
+    x,y=batches(tr,ix); opt.zero_grad(set_to_none=True)
+  File "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/weekend.py", line 67, in batches
+    x,y=pair; norm=lambda a,b,c: ((a[ids].to(dev)-b)/c).contiguous(memory_format=fmt); return norm(x,xm,xs),norm(y,ym,ys)
+  File "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/weekend.py", line 67, in <lambda>
+    x,y=pair; norm=lambda a,b,c: ((a[ids].to(dev)-b)/c).contiguous(memory_format=fmt); return norm(x,xm,xs),norm(y,ym,ys)
+RuntimeError: required rank 4 tensor to use channels_last format

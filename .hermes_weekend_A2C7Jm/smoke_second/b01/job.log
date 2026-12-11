@@ -1,0 +1,13 @@
+START weekend-1212-b01-smoke
+* Trackio project initialized: channel_half_ablation_per_y
+* Trackio metrics logged to: /data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/smoke/trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "channel_half_ablation_per_y"[0m
+* or by running in Python: trackio.show(project="channel_half_ablation_per_y")
+* Created new run: weekend-1212-b01-smoke
+TRACKIO channel_half_ablation_per_y weekend-1212-b01-smoke
+PREP_SECONDS 0.00025786086916923523
+BATCH 1 1 2
+SCORE {"epoch": 1, "timing/train_epoch_s": 0.30989184509962797, "train/mse": 1.0353093981742858, "val/mse": 1.0093852281570435, "val/mean_only_mse": 0.9968749761581421}
+* Run finished. Uploading logs to Trackio (please wait...)
+VERIFIED {"run": "weekend-1212-b01-smoke", "status": "complete", "best_score": 1.0093852281570435, "best_epoch": 1, "key": "val/mse", "epochs": 1, "selection": {}, "config": {"job": "b01", "epochs": 1, "padding": "zeros", "seed": 42, "batch": 4, "target_y_index": null, "precision": "BF16 autocast for training; FP32 validation", "test_loaded": false}}

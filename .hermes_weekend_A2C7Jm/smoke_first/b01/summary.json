@@ -1,0 +1,1 @@
+{"run": "weekend-1212-b01-smoke", "status": "complete", "best_score": 1.0093852281570435, "best_epoch": 1, "key": "val/mse", "epochs": 1, "selection": {}, "config": {"job": "b01", "epochs": 1, "padding": "zeros", "seed": 42, "batch": 4, "target_y_index": null, "precision": "BF16 autocast for training; FP32 validation", "test_loaded": false}}

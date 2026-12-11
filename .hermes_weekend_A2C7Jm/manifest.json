@@ -1,0 +1,80 @@
+{
+  "project": "channel_half_ablation_per_y",
+  "start_utc": "2026-12-11T07:14:35.280056+00:00",
+  "end_utc": null,
+  "job_timeout_s": null,
+  "settings": {
+    "seed": 42,
+    "epoch_cap": 15,
+    "batch": 4,
+    "padding": "zeros",
+    "xz_stride": 2,
+    "training": [
+      200,
+      3196,
+      1
+    ],
+    "validation": [
+      200,
+      1001,
+      1
+    ],
+    "test_loaded": false,
+    "train_precision": "BF16 autocast",
+    "validation_precision": "FP32",
+    "checkpoint": "best validation"
+  },
+  "jobs": [
+    {
+      "job": "b01",
+      "minimum_remaining_s": 25200,
+      "target": "DNS Q",
+      "model": "Cuellar A learned lifting, one linear output, no adversarial loss",
+      "comparator": "old B01 and training mean Q"
+    },
+    {
+      "job": "pressure",
+      "minimum_remaining_s": 21600,
+      "target": "DNS pressure volume",
+      "model": "64-channel DataNet",
+      "comparator": "training mean pressure; input wall excluded from scalar score"
+    },
+    {
+      "job": "wp_vort",
+      "minimum_remaining_s": 25200,
+      "target": "three components of native-grid curl",
+      "model": "64-channel DataNet",
+      "comparator": "training mean vorticity"
+    },
+    {
+      "job": "vort_vel",
+      "minimum_remaining_s": 25200,
+      "target": "velocity from true three-component curl",
+      "model": "64-channel DataNet",
+      "comparator": "64-channel wall pressure to velocity, privileged input"
+    },
+    {
+      "job": "guastoni_near",
+      "minimum_remaining_s": 7200,
+      "target": "velocity plane y index 20",
+      "model": "pressure-only direct FCN, zero padding",
+      "comparator": "same slice from 64-channel volume model"
+    },
+    {
+      "job": "guastoni_far",
+      "minimum_remaining_s": 7200,
+      "target": "velocity plane y index 48",
+      "model": "pressure-only direct FCN, zero padding",
+      "comparator": "same slice from 64-channel volume model"
+    },
+    {
+      "job": "parikh",
+      "minimum_remaining_s": 21600,
+      "target": "velocity plane y index 20",
+      "model": "single-plane flow prior and pressure operator, SWAG and pressure-guided sampling",
+      "comparator": "DNS and deterministic slice predictions"
+    }
+  ],
+  "on_job_failure": "notify_and_continue",
+  "on_shared_blocker": "notify_and_stop"
+}

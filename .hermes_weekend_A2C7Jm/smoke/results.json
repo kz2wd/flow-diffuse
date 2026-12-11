@@ -1,0 +1,163 @@
+[
+  {
+    "job": "b01",
+    "state": "complete",
+    "summary": {
+      "run": "weekend-1212-b01-smoke",
+      "status": "complete",
+      "best_score": 1.0093852281570435,
+      "best_epoch": 1,
+      "key": "val/mse",
+      "epochs": 1,
+      "selection": {},
+      "config": {
+        "job": "b01",
+        "epochs": 1,
+        "padding": "zeros",
+        "seed": 42,
+        "batch": 4,
+        "target_y_index": null,
+        "precision": "BF16 autocast for training; FP32 validation",
+        "test_loaded": false
+      }
+    }
+  },
+  {
+    "job": "pressure",
+    "state": "complete",
+    "summary": {
+      "run": "weekend-1212-pressure-smoke",
+      "status": "complete",
+      "best_score": 0.9968847751617431,
+      "best_epoch": 1,
+      "key": "val/mse",
+      "epochs": 1,
+      "selection": {},
+      "config": {
+        "job": "pressure",
+        "epochs": 1,
+        "padding": "zeros",
+        "seed": 42,
+        "batch": 4,
+        "target_y_index": null,
+        "precision": "BF16 autocast for training; FP32 validation",
+        "test_loaded": false
+      }
+    }
+  },
+  {
+    "job": "wp_vort",
+    "state": "complete",
+    "summary": {
+      "run": "weekend-1212-wp_vort-smoke",
+      "status": "complete",
+      "best_score": 0.9969696640968323,
+      "best_epoch": 1,
+      "key": "val/mse",
+      "epochs": 1,
+      "selection": {},
+      "config": {
+        "job": "wp_vort",
+        "epochs": 1,
+        "padding": "zeros",
+        "seed": 42,
+        "batch": 4,
+        "target_y_index": null,
+        "precision": "BF16 autocast for training; FP32 validation",
+        "test_loaded": false
+      }
+    }
+  },
+  {
+    "job": "vort_vel",
+    "state": "complete",
+    "summary": {
+      "run": "weekend-1212-vort_vel-smoke",
+      "status": "complete",
+      "best_score": 0.9968927025794982,
+      "best_epoch": 1,
+      "key": "val/mse",
+      "epochs": 1,
+      "selection": {},
+      "config": {
+        "job": "vort_vel",
+        "epochs": 1,
+        "padding": "zeros",
+        "seed": 42,
+        "batch": 4,
+        "target_y_index": null,
+        "precision": "BF16 autocast for training; FP32 validation",
+        "test_loaded": false
+      }
+    }
+  },
+  {
+    "job": "guastoni_near",
+    "state": "complete",
+    "summary": {
+      "run": "weekend-1212-guastoni_near-smoke",
+      "status": "complete",
+      "best_score": 0.9893982648849488,
+      "best_epoch": 1,
+      "key": "val/mse",
+      "epochs": 1,
+      "selection": {},
+      "config": {
+        "job": "guastoni_near",
+        "epochs": 1,
+        "padding": "zeros",
+        "seed": 42,
+        "batch": 4,
+        "target_y_index": 6,
+        "precision": "BF16 autocast for training; FP32 validation",
+        "test_loaded": false
+      }
+    }
+  },
+  {
+    "job": "guastoni_far",
+    "state": "complete",
+    "summary": {
+      "run": "weekend-1212-guastoni_far-smoke",
+      "status": "complete",
+      "best_score": 0.9893982648849488,
+      "best_epoch": 1,
+      "key": "val/mse",
+      "epochs": 1,
+      "selection": {},
+      "config": {
+        "job": "guastoni_far",
+        "epochs": 1,
+        "padding": "zeros",
+        "seed": 42,
+        "batch": 4,
+        "target_y_index": 6,
+        "precision": "BF16 autocast for training; FP32 validation",
+        "test_loaded": false
+      }
+    }
+  },
+  {
+    "job": "parikh",
+    "state": "complete",
+    "summary": {
+      "run": "weekend-1212-parikh-smoke",
+      "status": "complete",
+      "best_score": 2.074368929862976,
+      "best_epoch": 1,
+      "key": "val/flow_loss",
+      "epochs": 1,
+      "selection": {},
+      "config": {
+        "job": "parikh",
+        "epochs": 1,
+        "padding": "zeros",
+        "seed": 42,
+        "batch": 4,
+        "target_y_index": 6,
+        "precision": "BF16 autocast for training; FP32 validation",
+        "test_loaded": false
+      }
+    }
+  }
+]

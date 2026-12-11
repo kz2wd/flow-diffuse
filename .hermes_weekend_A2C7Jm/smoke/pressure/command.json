@@ -1,0 +1,12 @@
+[
+  "timeout",
+  "--kill-after=30",
+  "70",
+  "/data3/chancrin/code/flow-diffuse/.venv/bin/python3",
+  "-B",
+  "-u",
+  "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/weekend.py",
+  "pressure",
+  "smoke",
+  "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/smoke/pressure"
+]

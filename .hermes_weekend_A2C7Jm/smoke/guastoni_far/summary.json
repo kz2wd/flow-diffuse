@@ -1,0 +1,1 @@
+{"run": "weekend-1212-guastoni_far-smoke", "status": "complete", "best_score": 0.9893982648849488, "best_epoch": 1, "key": "val/mse", "epochs": 1, "selection": {}, "config": {"job": "guastoni_far", "epochs": 1, "padding": "zeros", "seed": 42, "batch": 4, "target_y_index": 6, "precision": "BF16 autocast for training; FP32 validation", "test_loaded": false}}

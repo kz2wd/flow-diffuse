@@ -1,0 +1,1 @@
+{"task": "wall_pressure_to_velocity", "architecture": "Cuellar_A_pressure_only_65", "seed": 42, "batch_size": 4, "epochs": 20, "lr": 0.0001, "adversarial_weight": 0.001, "precision": "bf16_autocast", "normalization_scheme": "train_per_field_per_y_v1", "grid": [64, 65, 64], "split": {"train": [200, 3196, 1], "validation": [200, 1001, 1]}, "test_loaded": false}

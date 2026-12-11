@@ -1,0 +1,1 @@
+{"run": "weekend-1212-pressure-smoke", "status": "complete", "best_score": 0.9968847751617431, "best_epoch": 1, "key": "val/mse", "epochs": 1, "selection": {}, "config": {"job": "pressure", "epochs": 1, "padding": "zeros", "seed": 42, "batch": 4, "target_y_index": null, "precision": "BF16 autocast for training; FP32 validation", "test_loaded": false}}

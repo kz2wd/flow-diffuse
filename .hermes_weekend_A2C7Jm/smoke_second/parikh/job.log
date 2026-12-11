@@ -1,0 +1,20 @@
+START weekend-1212-parikh-smoke
+* Trackio project initialized: channel_half_ablation_per_y
+* Trackio metrics logged to: /data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/smoke/trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "channel_half_ablation_per_y"[0m
+* or by running in Python: trackio.show(project="channel_half_ablation_per_y")
+* Created new run: weekend-1212-parikh-smoke
+TRACKIO channel_half_ablation_per_y weekend-1212-parikh-smoke
+PREP_SECONDS 0.0005270000547170639
+* Run finished. Uploading logs to Trackio (please wait...)
+Traceback (most recent call last):
+  File "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/weekend.py", line 106, in <module>
+    if __name__=='__main__': main()
+  File "/data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/weekend.py", line 78, in main
+    with torch.autocast('cuda',dtype=torch.bfloat16): v=pressure_training_loss(op,y[...,k:k+width,l:l+width],x[...,k:k+width,l:l+width]);
+  File "/data3/chancrin/code/flow-diffuse/reproduction/parikh_conditional_flow_matching/model.py", line 224, in pressure_training_loss
+    _paired_pressure(pred, velocity)
+  File "/data3/chancrin/code/flow-diffuse/reproduction/parikh_conditional_flow_matching/model.py", line 216, in _paired_pressure
+    raise ValueError("pressure must match the velocity batch, grid, device and dtype")
+ValueError: pressure must match the velocity batch, grid, device and dtype

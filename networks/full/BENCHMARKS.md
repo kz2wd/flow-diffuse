@@ -45,3 +45,9 @@ For each run, add the commit, normalization scope, best checkpoint epoch, parame
 ## Both-wall half-channel suite
 
 See [half_channel_experiments/README.md](half_channel_experiments/README.md) for paired-wall B01–B04 and the volume-pressure diagnostic. Run the pressure-only baseline first, then its matched wall-distance input ablation, both with training-only per-y normalization. Those launchers use a separate both-wall data path; the original single-wall CLI remains available.
+
+## B10 — Periodic x/z padding
+
+- Compare fresh 64-channel pressure-only → joint u/v/w training against the existing plain 64-channel zero-padding checkpoint. Change only wall-parallel padding; leave y nonperiodic. Keep the same split, seed, batch size, learning rate, scheduler, and epoch cap. Use shared Trackio project `channel_half_ablation_per_y`, run `b10-c64-periodic-xz-s42`.
+- Dependency: wait for normal completion and verified scores/checkpoint of `cuellar-3dgan-pressure-a1-s42`.
+- B01 decision gate: adopt periodic padding for the next pressure → Q retry if best normalized validation MSE is no more than 1% higher than the 64-channel zero-padding reference on the same validation set. Otherwise retain zero padding pending review. Record the decision; do not launch B01 under this queue.

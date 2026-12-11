@@ -1,0 +1,17 @@
+START weekend-1212-b01
+* Trackio project initialized: channel_half_ablation_per_y
+* Trackio metrics logged to: /home/chancrin/.cache/huggingface/trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "channel_half_ablation_per_y"[0m
+* or by running in Python: trackio.show(project="channel_half_ablation_per_y")
+* Created new run: weekend-1212-b01
+TRACKIO channel_half_ablation_per_y weekend-1212-b01
+PRELOAD train 0 2996
+PRELOAD train 240 2996
+PRELOAD train 480 2996
+PRELOAD train 720 2996
+PRELOAD train 960 2996
+PRELOAD train 1200 2996
+PRELOAD train 1440 2996
+PRELOAD train 1680 2996
+PRELOAD train 1920 2996

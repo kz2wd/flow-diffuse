@@ -9,6 +9,9 @@ Run 10 (`channel_full3_ptov/merry-cloud-10`) is the architecture reference: Data
 | B01 | `wall_pressure_to_q` | How much DNS Q can be inferred from wall pressure? |
 | B02 | `full_q_to_velocity` | How much velocity can be inferred from DNS Q in the same half? |
 | B04 | `wall_pressure_q_to_velocity` | Does adding wall pressure improve over Q alone, and does DNS Q improve over wall pressure alone? |
+| B07 | `wall_pressure_to_u` | Does a dedicated streamwise model beat the u channel of B03? |
+| B08 | `wall_pressure_to_v` | Does a dedicated wall-normal model beat the v channel of B03? |
+| B09 | `wall_pressure_to_w` | Does a dedicated spanwise model beat the w channel of B03? |
 | Diagnostic | `full_pressure_to_velocity` | How much does pressure throughout the corresponding half improve over wall pressure alone? |
 
 `Q` is the exported `critq`, not predicted Q. B02, B04 and volume pressure use privileged DNS inputs and are diagnostics, not wall-only results. “Full pressure” means **all y planes in the sample's half-channel**, not both halves supplied to a single prediction. In B04, wall pressure is broadcast over y and stacked with Q as the second model input. Predicted-Q staging (B05) is not part of this suite.

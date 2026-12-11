@@ -1,0 +1,13 @@
+START weekend-1212-vort_vel-smoke
+* Trackio project initialized: channel_half_ablation_per_y
+* Trackio metrics logged to: /data3/chancrin/code/flow-diffuse/.hermes_weekend_A2C7Jm/smoke/trackio
+* View dashboard by running in your terminal:
+[1m[38;5;208mtrackio show --project "channel_half_ablation_per_y"[0m
+* or by running in Python: trackio.show(project="channel_half_ablation_per_y")
+* Created new run: weekend-1212-vort_vel-smoke
+TRACKIO channel_half_ablation_per_y weekend-1212-vort_vel-smoke
+PREP_SECONDS 0.0009637679904699326
+BATCH 1 1 2
+SCORE {"epoch": 1, "timing/train_epoch_s": 0.249381756875664, "train/mse": 0.9969264745712281, "val/mse": 0.9968927025794982, "val/mean_only_mse": 0.9968750596046447}
+* Run finished. Uploading logs to Trackio (please wait...)
+VERIFIED {"run": "weekend-1212-vort_vel-smoke", "status": "complete", "best_score": 0.9968927025794982, "best_epoch": 1, "key": "val/mse", "epochs": 1, "selection": {}, "config": {"job": "vort_vel", "epochs": 1, "padding": "zeros", "seed": 42, "batch": 4, "target_y_index": null, "precision": "BF16 autocast for training; FP32 validation", "test_loaded": false}}

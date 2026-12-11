@@ -22,6 +22,8 @@ class HalfChannelTest(unittest.TestCase):
             'full_pressure_to_velocity': ((3,), (0, 1, 2), False),
             'wall_pressure_to_velocity': ((3,), (0, 1, 2), True),
         }
+        fields.update({f'wall_pressure_to_{name}': ((3,), (ch,), True)
+                       for ch, name in enumerate('uvw')})
         for task, (inputs, outputs, wall_p) in fields.items():
             with self.subTest(task=task):
                 x, y = suite.load_halves(store, range(1, 4, 2), task, workers=2)
@@ -121,3 +123,27 @@ class HalfChannelTest(unittest.TestCase):
                 self.assertEqual(result['arch']['in_ch'], len(data.representation['input_fields']))
                 self.assertEqual(result['normalization']['y_mean'], data.y_mean.tolist())
                 self.assertEqual(checkpoints.call_count, 2)
+
+    def test_early_stop_allows_two_epochs_after_scheduler_reduces_lr(self):
+        x = torch.zeros(2, 1, 2, 1, 2)
+        y = torch.zeros(2, 3, 2, 2, 2)
+        data = trainer.TrainingData((x, y), (x, y), torch.zeros(1), torch.ones(1),
+                                    torch.zeros(3), torch.ones(3))
+        rates = []
+
+        def train(model, optimizer, loss, batches, loader):
+            rates.append(optimizer.param_groups[0]['lr'])
+            return 1.0
+
+        with (
+            patch.object(trainer, '_run_epoch', side_effect=train),
+            patch.object(trainer, '_val_mse', return_value=1.0),
+            patch.object(trainer, 'save_model_to_s3') as save,
+        ):
+            result = trainer.run_trial({'c': 2, 'n_blocks': 1}, data=data, device='cpu',
+                                       epochs=15, lr=1e-4, num_workers=0, early_stop_patience=4)
+        self.assertEqual(rates, [1e-4] * 5 + [5e-5] * 2)
+        self.assertEqual(result['epochs_completed'], 7)
+        self.assertEqual(result['stop_reason'], 'early_stopping')
+        self.assertEqual(result['best_epoch'], 0)
+        self.assertEqual(save.call_count, 2)
